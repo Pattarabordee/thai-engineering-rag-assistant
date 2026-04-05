@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thai Engineering RAG Assistant</title>
+  <style>
+    :root {
+      --bg: #f4efe7;
+      --panel: #fffaf3;
+      --panel-strong: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #0f766e;
+      --accent-strong: #115e59;
+      --border: #d6d3d1;
+      --shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.16), transparent 28%),
+        radial-gradient(circle at top right, rgba(180, 83, 9, 0.12), transparent 30%),
+        linear-gradient(180deg, #f7f3eb 0%, #efe7dc 100%);
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero,
+    .chat {
+      background: rgba(255, 250, 243, 0.9);
+      border: 1px solid rgba(214, 211, 209, 0.8);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.1);
+      color: var(--accent-strong);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      margin: 16px 0 10px;
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.05;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      margin-top: 22px;
+    }
+
+    .card {
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .card strong {
+      display: block;
+      font-size: 14px;
+      color: var(--accent-strong);
+      margin-bottom: 8px;
+    }
+
+    .card span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .chat {
+      padding: 22px;
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .chat-header h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .chat-header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+    }
+
+    .status {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.1);
+      color: var(--accent-strong);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .messages {
+      display: grid;
+      gap: 14px;
+      min-height: 240px;
+      margin: 18px 0;
+    }
+
+    .message {
+      border-radius: 18px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      background: var(--panel-strong);
+    }
+
+    .message.user {
+      background: #0f766e;
+      color: #f8fafc;
+      border-color: transparent;
+      margin-left: auto;
+      max-width: 82%;
+    }
+
+    .message.assistant {
+      max-width: 92%;
+    }
+
+    .message .label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+
+    .message p {
+      margin: 0;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .citations {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .citation {
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.09);
+      color: var(--accent-strong);
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+    }
+
+    textarea,
+    select,
+    button {
+      font: inherit;
+    }
+
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel-strong);
+      color: var(--text);
+      padding: 14px 16px;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .select-wrap {
+      display: grid;
+      gap: 8px;
+    }
+
+    .select-wrap label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent) 0%, #0b5f58 100%);
+      color: #fff;
+      padding: 14px 20px;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 170px;
+      box-shadow: 0 12px 30px rgba(15, 118, 110, 0.22);
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 18px 12px;
+      }
+
+      .hero,
+      .chat {
+        padding: 18px;
+        border-radius: 20px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      button,
+      .message.user,
+      .message.assistant {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">Thai Engineering Knowledge Assistant</div>
+      <h1>Ask grounded engineering questions from the local knowledge base.</h1>
+      <p class="lede">
+        This chat UI uses the existing FastAPI <code>/ask</code> endpoint and returns answers with citations from markdown files bundled in the repository.
+      </p>
+      <div class="hero-grid">
+        <div class="card">
+          <strong>Grounded retrieval</strong>
+          <span>Answers are assembled from indexed engineering notes rather than open-ended generation.</span>
+        </div>
+        <div class="card">
+          <strong>Deployment-ready</strong>
+          <span>Works locally and on Render without a database, API key, or external service.</span>
+        </div>
+        <div class="card">
+          <strong>Portfolio-friendly</strong>
+          <span>Shows an end-to-end flow: ingestion, search, API, and a usable browser interface.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="chat">
+      <div class="chat-header">
+        <div>
+          <h2>Chat</h2>
+          <p>Ask about transformer maintenance, grounding, safety, and inspection workflow.</p>
+        </div>
+        <div id="status" class="status">Ready</div>
+      </div>
+
+      <div id="messages" class="messages">
+        <article class="message assistant">
+          <span class="label">Assistant</span>
+          <p>Try a question like: "What should an engineer check before energizing a transformer after maintenance?"</p>
+        </article>
+      </div>
+
+      <form id="ask-form">
+        <textarea
+          id="question"
+          name="question"
+          placeholder="Type your engineering question here..."
+          required
+        ></textarea>
+        <div class="controls">
+          <div class="select-wrap">
+            <label for="top-k">Top chunks to retrieve</label>
+            <select id="top-k" name="top_k">
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <button type="submit" id="submit">Ask Assistant</button>
+        </div>
+      </form>
+
+      <p class="footer-note">
+        API docs remain available at <a href="/docs">/docs</a> and health status at <a href="/health">/health</a>.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("ask-form");
+    const messages = document.getElementById("messages");
+    const status = document.getElementById("status");
+    const submitButton = document.getElementById("submit");
+    const questionInput = document.getElementById("question");
+    const topKInput = document.getElementById("top-k");
+
+    function appendMessage(role, text, citations = []) {
+      const article = document.createElement("article");
+      article.className = `message ${role}`;
+
+      const label = document.createElement("span");
+      label.className = "label";
+      label.textContent = role === "user" ? "You" : "Assistant";
+
+      const paragraph = document.createElement("p");
+      paragraph.textContent = text;
+
+      article.appendChild(label);
+      article.appendChild(paragraph);
+
+      if (citations.length > 0) {
+        const wrap = document.createElement("div");
+        wrap.className = "citations";
+
+        citations.forEach((citation) => {
+          const chip = document.createElement("span");
+          chip.className = "citation";
+          chip.textContent = `${citation.source} #${citation.chunk_id} (${citation.score})`;
+          wrap.appendChild(chip);
+        });
+
+        article.appendChild(wrap);
+      }
+
+      messages.appendChild(article);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const question = questionInput.value.trim();
+      const top_k = Number(topKInput.value);
+
+      if (!question) {
+        return;
+      }
+
+      appendMessage("user", question);
+      questionInput.value = "";
+      status.textContent = "Thinking...";
+      submitButton.disabled = true;
+
+      try {
+        const response = await fetch("/ask", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ question, top_k })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        appendMessage("assistant", data.answer, data.citations || []);
+        status.textContent = "Ready";
+      } catch (error) {
+        appendMessage("assistant", `Unable to reach the assistant right now. ${error.message}`);
+        status.textContent = "Error";
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

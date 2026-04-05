@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import List, Dict
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -11,6 +12,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 ROOT = Path(__file__).resolve().parents[1]
 KB_DIR = ROOT / "knowledge_base"
+STATIC_DIR = ROOT / "frontend"
 app = FastAPI(title="Thai Engineering RAG Assistant", version="0.1.0")
 
 
@@ -32,6 +34,11 @@ MATRIX = VECTORIZER.fit_transform([c["text"] for c in CHUNKS])
 class AskRequest(BaseModel):
     question: str
     top_k: int = 3
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health")

@@ -2,6 +2,8 @@
 
 Lightweight FastAPI RAG-style assistant for a local Thai engineering knowledge base.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Pattarabordee/thai-engineering-rag-assistant)
+
 This project stays intentionally simple:
 1. load markdown documents from `knowledge_base/`
 2. split text into retrieval chunks
@@ -16,6 +18,7 @@ The application entrypoint is [app/main.py](/D:/thai-engineering-rag-assistant/t
 
 - On startup, the app reads all `*.md` files from `knowledge_base/`
 - It builds a TF-IDF matrix in memory
+- `GET /` serves a lightweight browser chat UI
 - `GET /health` returns a simple readiness payload
 - `POST /ask` accepts a JSON question payload and returns an answer plus citations
 
@@ -30,6 +33,8 @@ Because the knowledge base is bundled in the repository, the app is suitable for
 |   `-- main.py
 |-- api/
 |   `-- index.py
+|-- frontend/
+|   `-- index.html
 |-- knowledge_base/
 |-- requirements.txt
 |-- render.yaml
@@ -63,8 +68,11 @@ uvicorn app.main:app --reload
 
 Open:
 
+- `http://127.0.0.1:8000/`
 - `http://127.0.0.1:8000/docs`
 - `http://127.0.0.1:8000/health`
+
+The root URL now provides a simple chat interface that calls the existing `/ask` endpoint.
 
 ## API usage
 
