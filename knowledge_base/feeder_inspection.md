@@ -1,0 +1,1 @@
+Feeder inspection planning should prioritize areas with repeated outages, abnormal energy loss patterns, arrears clustering, or previous tamper findings. Combining analytical scores with field constraints improves inspection efficiency and helps regional teams allocate resources better.

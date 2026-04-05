@@ -1,0 +1,1 @@
+Transformer maintenance checks should include verification of insulation resistance trend, oil leakage inspection, bushing cleanliness, grounding continuity, protective relay status, and tap position confirmation. Before energization, the engineer should confirm that work clearance is closed, tools are removed, and the area is safe for re-energization.

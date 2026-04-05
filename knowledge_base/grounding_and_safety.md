@@ -1,0 +1,1 @@
+Grounding inspection should verify mechanical tightness, corrosion condition, continuity, and the integrity of bonding connections. In field practice, engineers should document abnormal heating, broken strands, or evidence of loose joints. Safety isolation and lockout-tagout procedures should be confirmed before testing.
